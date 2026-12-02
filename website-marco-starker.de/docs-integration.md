@@ -46,6 +46,10 @@ Skript `scripts/fetch-docs.ts`, als npm-Skript `docs:fetch` und automatisch vor 
 Fehlt der Cache dann, bricht das Skript mit einem Hinweis ab. `DOCS_LOCAL_ROOT=<ordner>` liest die Repos stattdessen
 aus lokalen Klonen (`<ordner>/<repo-name>/<path>`), etwa zum Testen einer Doku vor dem Push.
 
+Doku mit `repo: null` (private Repos, siehe `project-schema.md`) liegt in der Webseite selbst unter `path`
+(z. B. `content/docs/<slug>`). Das Skript liest sie von dort, prüft sie genauso und schreibt sie in denselben Cache;
+im Manifest steht `repo: null`, die Doku-Seite zeigt dann nur den Stand und keinen Link auf GitHub.
+
 Im Code liest `src/service/docs/DocsRepository.ts` (Instanz in `src/lib/docsRepository.ts`) nur aus `.docs-cache`.
 Weil das Layout der Seite `force-dynamic` ist, werden die Doku-Seiten nicht vorab als statisches HTML erzeugt, sondern
 zur Laufzeit aus dem `.docs-cache` im Image gelesen und im Speicher gehalten. `.docs-cache` gehört deshalb ins Image
@@ -89,6 +93,11 @@ Es gilt der SEO-Standard aus dem Skill `new-website` (Schritt 4 „SEO“). Für
   `SoftwareApplication` bzw. `SoftwareSourceCode` mit `codeRepository`.
 - OG-Bild je Projekt (gemeinsames Bild mit Projektname reicht).
 - Unbekannte Doku-Seiten liefern 404, der Slug der anderen Sprache 301 auf die passende Seite.
+- Seiten mit `noindex: true` im Frontmatter (Rechtstexte wie die Datenschutzerklärung einer App) bekommen
+  `noindex, follow` und fehlen in der Sitemap, wie Impressum und Datenschutz der Webseite.
+- Doku ohne Repo (`repo: null`): `committedAt` ist der letzte Commit, der den Doku-Ordner geändert hat, nicht der
+  letzte Commit der Webseite. Ohne passenden Commit (flacher Clone, noch nicht committet) bleibt das Datum leer und
+  `lastModified`/`dateModified` entfallen.
 
 ## 6. npm-Downloadzahlen (Laufzeit)
 

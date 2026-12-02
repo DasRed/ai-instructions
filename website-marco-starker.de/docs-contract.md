@@ -55,6 +55,7 @@ section: Einstieg
 | `order`       | ja      | Reihenfolge in der Navigation, in 10er-Schritten (`index.md` hat `0`)                       |
 | `slug`        | nein    | URL-Segment in dieser Sprache (z. B. `konfiguration` / `configuration`), Standard: Dateiname |
 | `section`     | nein    | Gruppenüberschrift in der Navigation, in der Sprache der Datei                              |
+| `noindex`     | nein    | `true` hält die Seite aus Suchmaschinen und Sitemap heraus (z. B. Datenschutzerklärung einer App), Standard: `false` |
 
 - `description` sagt konkret, was die Seite zeigt oder was man danach kann, mit dem Begriff, unter dem man die Seite
   suchen würde. Unter 120 Zeichen ist sie für Suchmaschinen zu knapp, über 160 wird sie abgeschnitten. Die Grenze gilt

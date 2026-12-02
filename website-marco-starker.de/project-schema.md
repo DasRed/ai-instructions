@@ -53,10 +53,10 @@ export default interface ProjectVideoInterface {
 export default interface ProjectDocsInterface {
     /** Standard-Branch, von dem gelesen wird. */
     branch: string;
-    /** Ordner im Repo, Standard 'docs'. */
+    /** Ordner im Repo, Standard 'docs'; bei repo null der Ordner in der Webseite, z. B. 'content/docs/<slug>'. */
     path: string;
-    /** 'DasRed/hetzner-mcp' */
-    repo: string;
+    /** 'DasRed/hetzner-mcp'; null bei Doku, die in der Webseite selbst liegt (private Repos), ohne Link auf GitHub. */
+    repo: string | null;
 }
 ```
 
@@ -90,8 +90,11 @@ enum ProjectStatusEnum {
 - **Kategorie vs. Status:** Die Kategorie sagt, was es ist (Filter), der Status, wie es gepflegt wird (Badge).
   Beispiel: discord-mcp ist `OPEN_SOURCE` mit Status `EXPERIMENT`; ai-digit ist `EXPERIMENT` mit Status
   `UNMAINTAINED`.
-- **docs** nur bei öffentlichen Repos mit Doku nach `docs-contract.md`. Private Repos haben `docs: null` und höchstens
-  eine Fallstudie (`detail: true`).
+- **docs** bei öffentlichen Repos mit Doku nach `docs-contract.md` im Repo. Private Repos haben `docs: null` und
+  höchstens eine Fallstudie (`detail: true`) – oder, wenn sie Doku brauchen (z. B. App-Store-Apps mit Support- und
+  Datenschutzseite), legt die Webseite die Doku selbst ab: `docs: {branch: 'main', path: 'content/docs/<slug>',
+  repo: null}`. Es gelten dieselben Regeln aus `docs-contract.md` (Ablage, Frontmatter, Markdown), nur ohne
+  `docs.yml` im Projekt-Repo; die Doku-Seiten zeigen dann keinen Link auf GitHub. Beispiel: AudioNudge.
 - **links:** GitHub-Link nur bei öffentlichen Repos. Bei Kundenseiten nur mit Einverständnis des Kunden zeigen.
 - **related** immer gegenseitig pflegen (z. B. die drei esbuild-Plugins untereinander, entity-view ↔ minecraft-api).
 - **npm:** Downloadzahlen werden zur Laufzeit einmal am Tag serverseitig von
