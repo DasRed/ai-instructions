@@ -60,9 +60,12 @@ export default class FileHandler {
   ```
 - Hilfs-Interfaces, die nur innerhalb einer Datei gebraucht werden (z. B. Options eines Konstruktors), dürfen nicht exportiert in derselben Datei stehen
 - Properties in Interfaces werden alphabetisch sortiert
+- es soll kein "#" oder "_" verwendet werden, um private properties oder functions zu definieren. In typescript kann dafür public oder protected genutzt werden
+- es darf in typescript kein "private" genutzt werden
 - jede Funktion und Methode hat einen expliziten Rückgabetyp
 - `strict` ist aktiv; kein `any`, stattdessen `unknown` und ein gezielter Cast
 - `@ts-expect-error` nur mit kurzer Begründung; `@ts-ignore` und `@ts-nocheck` sind verboten
+- es sollen nicht die Methoden von Promises then, catch, finally genutzt werden, sondern entsprechende try/catch/finally Blöcke
 
 ### Imports
 - Imports aus `src/` immer über den Alias `@/` (`@/service/FileHandler`), keine relativen Pfade wie `../../`
@@ -179,6 +182,68 @@ Die Script-Namen sind in allen Projekten gleich:
 - semantic-release läuft in den Workflows aus `DasRed/github-workflows` (Action `semantic-release`): npm-Pakete per `node-npm.yml` (danach Publish auf npmjs.com und in GitHub Packages), Services per `node-docker.yml` (danach Docker-Image); im Projekt keine semantic-release-Abhängigkeiten, kein Schlüssel `release`, keine Release-Scripts
 - Besonderheiten über Inputs statt Konfiguration: `release-docs: true` (Webseiten, die Doku anzeigen), `changelog: false`; eine `server.json` (MCP-Server) wird automatisch mitversioniert
 - Branches: `develop` → `staging` → `main`, Feature-Branches als `feat/…`
+- Branches: `develop`, `staging` nicht automatisch anlegen. Diese werden nur genutzt, wenn sie bereits vorhanden sind.
+
+### Build
+
+#### NodeJS Services (z.B. APIs)
+- der build soll ohne sourcemap sein
+- für nodejs services (nicht nextjs anwendungen) soll alles mit tsdown gebundelt werden, so das kein npm install im docker image notwendig ist
+- im docker image ist kein `npm i` oder `npm ci` notwendig
+- alle dependencies sind immer devDependencies
+- die anwendung wird immer mit `npm start` gestartet
+- npm start ist dann `node ./dist/index.js`
+- gebaut wird immer nach `./dist`
+- npm run build ist dann `tsc --noEmit && tsdown`
+- es wird kein user definiert, damit ist auch kein chown notwendig
+
+Beispiel Docker Image Definition
+```dockerfile
+FROM node:26-alpine
+
+ENV NODE_ENV=production
+ENV SERVER_HOST=0.0.0.0
+ENV SERVER_PORT=40121
+
+WORKDIR /var/www
+
+# dist/index.js is one bundle with every dependency, package.json only provides the version
+COPY ./package.json /var/www/package.json
+COPY ./dist /var/www/dist
+
+RUN mkdir -p /var/www/data
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s CMD node -e "fetch('http://127.0.0.1:' + process.env.COLOR_PONG_API_SERVER_PORT + '/health').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"
+
+CMD ["npm", "start"]
+```
+
+### nextjs Anwendungen
+- der build soll immer ein `standalone` sein und in der next config entsprechend eingetragen sein als `output: 'standalone',`
+- es wird `next build` verwendet
+- im docker image ist kein `npm i` oder `npm ci` notwendig
+- es wird kein user definiert, damit ist auch kein chown notwendig
+
+Beispiel Docker Image Definition
+```dockerfile
+FROM node:26-alpine
+
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV HOSTNAME=0.0.0.0
+ENV PORT=40200
+
+WORKDIR /var/www
+
+# the traced server of `next build` incl. static assets, public, content and assets (standalone-paths in the CI);
+# package.json separately, because the release bumps the version after the build
+COPY ./.next/standalone /var/www
+COPY ./package.json /var/www/package.json
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s CMD wget --no-verbose --tries=1 --spider "http://127.0.0.1:${PORT}/api/health" || exit 1
+
+CMD ["node", "server.js"]
+```
 
 ## Services (Fastify)
 
@@ -278,6 +343,7 @@ export default {
 - die Messages einer Sprache werden in `getRequestConfig` aus `translation/<locale>/index.ts` geladen
 - die Keys werden über `AppConfig` mit den Messages der Referenzsprache (`en`) typisiert, unbekannte Keys sind ein Compile-Fehler
 - dynamische Keys (z. B. Fehlercodes einer API) vorher mit `t.has(key)` prüfen und sonst einen allgemeinen Text verwenden
+- die next.js option `agentRules` und `experimental.agentUpgrade` sollen `false` sein
 
 ## README
 - auf Englisch, Aufbau: Titel, Requirements, Installation bzw. Local development, Nutzung (Quick Start bzw. Routes mit Beispielen), Environment variables, Docker

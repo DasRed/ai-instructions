@@ -1,6 +1,6 @@
 ---
 name: new-website
-description: Wenn Marco eine neue Webseite bauen will (Kunden-, Vereins-, Turnier-, Produkt- oder eigene Seite): Rahmenbedingungen abfragen, Steckbrief abstimmen, nach seinem Standard umsetzen.
+description: "Wenn Marco eine neue Webseite bauen will (Kunden-, Vereins-, Turnier-, Produkt- oder eigene Seite): Rahmenbedingungen abfragen, Steckbrief abstimmen, nach seinem Standard umsetzen."
 ---
 
 # Neue Webseite für Marco
@@ -190,7 +190,7 @@ src/
 
 **Docker:** Einstufiges `node:26-alpine`-Image, kopiert `.next/standalone`, `.next/static`, `public` und zuletzt `package.json`; `USER node`; `EXPOSE <port>`; HEALTHCHECK per `wget` auf `/api/health`.
 
-**CI:** `.github/workflows/ci.yml` nutzt `DasRed/github-workflows/.github/workflows/node-docker.yml@v2` mit `environment: chronos` und `container-name: <name>` sowie den Secrets `dockhand-host`, `dockhand-token` und `homeassistant-webhook-url` (aus `DOCKHAND_HOST`, `DOCKHAND_TOKEN`, `HOMEASSISTANT_WEBHOOK_URL`). Besonderheiten des Releases über Inputs statt Konfiguration: `changelog: false`, wenn die Seite kein `CHANGELOG.md` führen soll; `release-docs: true`, wenn `docs:`-Commits ein Release auslösen sollen (siehe „Doku und Portfolio“). Branches: Arbeit auf `develop`, Release auf `main`, Conventional Commits.
+**CI:** `.github/workflows/ci.yml` nutzt `DasRed/github-workflows/.github/workflows/node-docker.yml@v2` mit `environment: chronos` und `container-name: <name>` sowie den Secrets `dockhand-host`, `dockhand-token` und `homeassistant-webhook-url` (aus `DOCKHAND_HOST`, `DOCKHAND_TOKEN`, `HOMEASSISTANT_WEBHOOK_URL`). Besonderheiten des Releases über Inputs statt Konfiguration: `changelog: false`, wenn die Seite kein `CHANGELOG.md` führen soll; `release-docs: true`, wenn `docs:`-Commits ein Release auslösen sollen (siehe „Doku und Portfolio“). Branches: Arbeit auf `develop` (wenn dieser bereits vorhanden ist, ansonsten auf `main`), Release auf `main`, Conventional Commits.
 
 **GitHub-Repo: Secrets und About (nur wenn in Frage 32 gewählt):**
 - Erst, wenn das Repo `DasRed/<name>` auf GitHub existiert und `gh` als DasRed angemeldet ist. Ohne `gh` die Befehle mit eingesetztem Namen an Marco geben.
