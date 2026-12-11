@@ -30,7 +30,7 @@ applies to every site without asking:
 
 | Topic              | Standard                                                                                |
 |--------------------|-----------------------------------------------------------------------------------------|
-| Canonical address  | one origin from `SITE_URL`, canonical on every page, secondary domains 301 with path    |
+| Canonical address  | origin taken from the request (no fixed domain), canonical on every page, secondary domains 301 with path in the reverse proxy |
 | Languages          | hreflang on all language versions plus `x-default` to the same page, language switch via 307 |
 | Many languages     | BCP 47 codes (`zh-Hans`), `dir="rtl"`, English URL segments, lengths per script        |
 | Title, description | unique per language from the translations, one `h1` per page                            |

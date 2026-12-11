@@ -29,7 +29,7 @@ aussieht. Den Rest setzt er ohne Frage auf jeder Seite um:
 
 | Thema                | Standard                                                                                   |
 |----------------------|--------------------------------------------------------------------------------------------|
-| Kanonische Adresse   | eine Origin aus `SITE_URL`, Canonical auf jeder Seite, Neben-Domains per 301 mit Pfad      |
+| Kanonische Adresse   | Origin aus der Anfrage (keine feste Domain), Canonical auf jeder Seite, Neben-Domains per 301 mit Pfad im Reverse Proxy |
 | Sprachen             | hreflang auf allen Sprachfassungen plus `x-default` auf dieselbe Seite, Sprachweiche per 307 |
 | Viele Sprachen       | BCP-47-Codes (`zh-Hans`), `dir="rtl"`, englische URL-Segmente, Längen je Schrift           |
 | Titel, Description   | je Sprache eindeutig aus den Übersetzungen, eine `h1` je Seite                             |

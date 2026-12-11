@@ -223,6 +223,12 @@ CMD ["npm", "start"]
 - es wird `next build` verwendet
 - im docker image ist kein `npm i` oder `npm ci` notwendig
 - es wird kein user definiert, damit ist auch kein chown notwendig
+- die Anwendung kennt ihre eigene Domain nicht: keine Umgebungsvariable und kein Default für die eigene Origin (kein `SITE_URL`, `BASE_URL`, `PUBLIC_URL` …). Absolute URLs (Redirects, `metadataBase`, Canonical, hreflang, Open Graph, JSON-LD, `sitemap.xml`, `robots.txt`) kommen aus der Anfrage: `X-Forwarded-Host` bzw. `Host` und `X-Forwarded-Proto`, jeweils der erste Wert einer Liste (`RequestOrigin.fromHeaders()` im Proxy, `getRequestOrigin()` über `headers()` in Server Components und Metadaten-Routen; Vorlage `color-pong-website`)
+- Redirects nie relativ zu `request.url` oder `request.nextUrl` bauen (hinter dem Reverse Proxy steht dort die interne Adresse wie `0.0.0.0:<port>`), sondern zur Origin der Anfrage
+- Weiterleitungen zwischen Domains (ohne www → www, weitere TLDs) macht der Reverse Proxy (NPM) mit 301 und Pfad, nie die Anwendung
+- Umgebungsvariablen für URLs nur für andere Dienste (z. B. `<PREFIX>_APP_URL`, `<PREFIX>_API_URL`)
+- Seiten und Routen mit absoluten URLs laufen dynamisch (`export const dynamic = 'force-dynamic'`), weil die Origin je Anfrage verschieden sein kann
+- Werte, die sich je Instanz unterscheiden (z. B. `X-Robots-Tag` je nach `SITE_INDEXABLE`), werden zur Laufzeit gesetzt (`proxy.ts`), nicht in `next.config.ts`, deren `headers()` beim Build feststehen
 
 Beispiel Docker Image Definition
 ```dockerfile

@@ -214,8 +214,6 @@ RUN npm ci --omit=dev \
 
 COPY ./dist /var/www/dist
 
-USER node
-
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s CMD node -e "fetch('http://127.0.0.1:' + process.env.<PREFIX>SERVER_PORT + '/healthz').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"
