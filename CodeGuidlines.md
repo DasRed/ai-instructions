@@ -157,6 +157,7 @@ export default class DateFormatter {
 - `tsconfig.json`: `target` ES2024, `module` ESNext, `moduleResolution` Bundler, `strict`, `outDir` dist, `skipLibCheck`, `lib` dom/dom.iterable/esnext; `include` nur `src/**/*.ts`, `test`, `dist`, `coverage` und `vitest.config.ts` ausgeschlossen; Path-Alias `@/*` → `./src/*`
 - SDK: `exports` mit `import`/`require`, `files: ["dist/*"]`
 - Tests mit `vitest`, Testdateien unter `./test/` mit derselben Struktur wie `src/`, `environment` `node` (Browser-SDKs `jsdom`), `watch: false`, Coverage über `@vitest/coverage-v8`
+- es soll das `assert` module von node verwendet werden für die vergleiche und nicht `expect` von vitest
 
 ### Scripts
 Die Script-Namen sind in allen Projekten gleich:
