@@ -18,6 +18,7 @@ Kurzfassung für Agenten, die den IntelliJ-Formatter nicht ausführen können:
 - Werte in mehrzeiligen Objekt-Literalen und Enums werden nach dem `:` bzw. `=` ausgerichtet (gilt nicht für Properties in Interfaces und Typen)
 - verkettete Methodenaufrufe werden untereinander am `.` ausgerichtet
 - keine feste maximale Zeilenlänge, Methodensignaturen bleiben auf einer Zeile
+- es bedarf keiner `.editorconfig`, da ich intellij nutze und die Formattierungen eh von dort kommen
 
 ```typescript
 export default class FileHandler {
@@ -197,6 +198,7 @@ Die Script-Namen sind in allen Projekten gleich:
 - gebaut wird immer nach `./dist`
 - npm run build ist dann `tsc --noEmit && tsdown`
 - es wird kein user definiert, damit ist auch kein chown notwendig
+- es wird im dockerfile kein `expose` definiert
 
 Beispiel Docker Image Definition
 ```dockerfile
@@ -224,6 +226,7 @@ CMD ["npm", "start"]
 - es wird `next build` verwendet
 - im docker image ist kein `npm i` oder `npm ci` notwendig
 - es wird kein user definiert, damit ist auch kein chown notwendig
+- es wird im dockerfile kein `expose` definiert
 - die Anwendung kennt ihre eigene Domain nicht: keine Umgebungsvariable und kein Default für die eigene Origin (kein `SITE_URL`, `BASE_URL`, `PUBLIC_URL` …). Absolute URLs (Redirects, `metadataBase`, Canonical, hreflang, Open Graph, JSON-LD, `sitemap.xml`, `robots.txt`) kommen aus der Anfrage: `X-Forwarded-Host` bzw. `Host` und `X-Forwarded-Proto`, jeweils der erste Wert einer Liste (`RequestOrigin.fromHeaders()` im Proxy, `getRequestOrigin()` über `headers()` in Server Components und Metadaten-Routen; Vorlage `color-pong-website`)
 - Redirects nie relativ zu `request.url` oder `request.nextUrl` bauen (hinter dem Reverse Proxy steht dort die interne Adresse wie `0.0.0.0:<port>`), sondern zur Origin der Anfrage
 - Weiterleitungen zwischen Domains (ohne www → www, weitere TLDs) macht der Reverse Proxy (NPM) mit 301 und Pfad, nie die Anwendung
